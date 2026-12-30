@@ -26,9 +26,9 @@ def valido(dados: dict | None) -> bool:
         dados is not None
         and set(dados) == set(CAMPOS)
         and isinstance(dados["servico"], str)
-        and dados["servico"] in SERVICOS
+        and dados["servico"] in SERVICOS["pt"]
         and isinstance(dados["urgencia"], str)
-        and dados["urgencia"] in URGENCIAS
+        and dados["urgencia"] in URGENCIAS["pt"]
         and isinstance(dados["veiculo"], str)
         and (dados["placa"] is None or isinstance(dados["placa"], str))
     )

@@ -1,10 +1,10 @@
-"""Compara o modelo base com o ajustado: python -m ajuste.avaliar"""
+"""Compara o modelo base com o ajustado, em cada idioma: python -m ajuste.avaliar"""
 
 import argparse
 import json
 from pathlib import Path
 
-from .dados import CAMPOS, ler
+from .dados import CAMPOS, IDIOMAS, ler
 from .inferencia import Extrator, interpretar, valido
 from .treinar import MODELO_PADRAO
 
@@ -38,19 +38,25 @@ def main() -> None:
     analisador = argparse.ArgumentParser(description=__doc__)
     analisador.add_argument("--modelo", default=MODELO_PADRAO)
     analisador.add_argument("--adaptador", type=Path, default=Path("saida/adaptador"))
-    analisador.add_argument("--dados", type=Path, default=Path("dados/teste.jsonl"))
+    analisador.add_argument("--dados", type=Path, default=Path("dados"))
     analisador.add_argument("--lote", type=int, default=16)
     analisador.add_argument("--resultado", type=Path, default=Path("saida/avaliacao.json"))
     args = analisador.parse_args()
-    exemplos = ler(args.dados)
-    resultado = {
-        "exemplos": len(exemplos),
-        "base": avaliar(Extrator(args.modelo), exemplos, args.lote),
-        "ajustado": avaliar(Extrator(args.modelo, args.adaptador), exemplos, args.lote),
-    }
+    testes = {idioma: ler(args.dados / f"teste_{idioma}.jsonl") for idioma in IDIOMAS}
+    resultado = {idioma: {"exemplos": len(testes[idioma])} for idioma in IDIOMAS}
+    for nome, adaptador in (("base", None), ("ajustado", args.adaptador)):
+        extrator = Extrator(args.modelo, adaptador)
+        for idioma, exemplos in testes.items():
+            resultado[idioma][nome] = avaliar(extrator, exemplos, args.lote)
     args.resultado.parent.mkdir(parents=True, exist_ok=True)
     args.resultado.write_text(json.dumps(resultado, indent=2), encoding="utf-8")
-    print("| Métrica | Base | Ajustado |\n| --- | --- | --- |")
+    print(
+        "| Métrica / Metric | " + " | ".join(f"base ({i}) | ajustado ({i})" for i in IDIOMAS) + " |"
+    )
+    print("| --- " * (1 + 2 * len(IDIOMAS)) + "|")
+    for metrica in resultado["pt"]["base"]:
+        valores = [resultado[i][n][metrica] for i in IDIOMAS for n in ("base", "ajustado")]
+        print(f"| {metrica} | " + " | ".join(f"{v:.1%}" for v in valores) + " |")
     for nome, valor in resultado["base"].items():
         print(f"| {nome} | {valor:.1%} | {resultado['ajustado'][nome]:.1%} |")
 

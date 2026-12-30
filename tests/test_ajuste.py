@@ -9,7 +9,7 @@ from tokenizers import Tokenizer, decoders, models, pre_tokenizers, trainers
 from transformers import AutoModelForCausalLM, PreTrainedTokenizerFast, Qwen2Config
 
 from ajuste.avaliar import avaliar, medir
-from ajuste.dados import FRASES_TESTE, FRASES_TREINO, gerar
+from ajuste.dados import FRASES_TESTE, FRASES_TREINO, IDIOMAS, SERVICOS, URGENCIAS, gerar
 from ajuste.inferencia import Extrator, interpretar, valido
 from ajuste.servidor import criar_app
 from ajuste.treinar import criar_analisador, treinar
@@ -67,7 +67,8 @@ def ambiente(tmp_path_factory):
 def test_dados_sem_vazamento_e_reproduziveis():
     treino, teste = gerar(300, FRASES_TREINO, 1), gerar(60, FRASES_TESTE, 3)
     assert treino == gerar(300, FRASES_TREINO, 1)
-    assert not set(FRASES_TREINO) & set(FRASES_TESTE)
+    for idioma in IDIOMAS:
+        assert not set(FRASES_TREINO[idioma]) & set(FRASES_TESTE[idioma])
     mensagens = [e["prompt"][-1]["content"] for e in treino + teste]
     assert len(set(mensagens)) == len(mensagens)
 
@@ -126,3 +127,22 @@ def test_servidor(saida, status):
         resposta = cliente.post("/extrair", json={"mensagem": "ver o freio do Gol, urgente"})
         assert resposta.status_code == status
         assert cliente.post("/extrair", json={"mensagem": ""}).status_code == 422
+
+
+def test_idiomas_tem_os_mesmos_rotulos():
+    assert SERVICOS["pt"].keys() == SERVICOS["en"].keys()
+    assert URGENCIAS["pt"].keys() == URGENCIAS["en"].keys()
+    mensagens = [e["prompt"][-1]["content"] for e in gerar(20, FRASES_TESTE, 1, ("en",))]
+    assert all("placa" not in m and "plate" in m or "Put me down" in m for m in mensagens)
+
+
+def test_erro_do_servidor_em_ingles():
+    class Falso:
+        def gerar(self, mensagens):
+            return ["lixo"]
+
+    with TestClient(criar_app(Falso)) as cliente:
+        resposta = cliente.post(
+            "/extrair", json={"mensagem": "brakes"}, headers={"Accept-Language": "en-US"}
+        )
+        assert resposta.json()["detail"] == "The model did not return valid JSON."

@@ -4,12 +4,18 @@ import os
 import threading
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Annotated
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, Header, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from .inferencia import Extrator, interpretar, valido
 from .treinar import MODELO_PADRAO
+
+INVALIDO = {
+    "pt": "O modelo não devolveu um JSON válido.",
+    "en": "The model did not return valid JSON.",
+}
 
 
 class Pedido(BaseModel):
@@ -37,19 +43,20 @@ def criar_app(carregador=carregar) -> FastAPI:
         app.state.trava = threading.Lock()  # uma geração por vez
         yield
 
-    app = FastAPI(title="Extrator de pedidos", lifespan=ciclo)
+    app = FastAPI(title="Extrator de pedidos / Request extractor", lifespan=ciclo)
 
     @app.get("/saude")
     def saude():
         return {"status": "ok"}
 
     @app.post("/extrair", response_model=Extracao)
-    def extrair(pedido: Pedido, request: Request):
+    def extrair(pedido: Pedido, request: Request, accept_language: Annotated[str, Header()] = "pt"):
+        idioma = "en" if accept_language.strip().lower().startswith("en") else "pt"
         with request.app.state.trava:
             saida = request.app.state.extrator.gerar([pedido.mensagem])[0]
         dados = interpretar(saida)
         if not valido(dados):
-            raise HTTPException(502, "O modelo não devolveu um JSON válido.")
+            raise HTTPException(502, INVALIDO[idioma])
         return dados
 
     return app

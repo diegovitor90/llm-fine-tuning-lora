@@ -1,6 +1,8 @@
 # Ajuste fino de LLM com LoRA e QLoRA
 
-Ajusta um modelo aberto (Qwen2.5 0.5B) para transformar mensagens de clientes de uma oficina em dados estruturados, compara o resultado com o modelo original e publica o modelo numa API.
+[English](README.en.md) · **Português**
+
+Ajusta um modelo aberto (Qwen2.5 0.5B) para transformar mensagens de clientes de uma oficina, em português ou inglês, em dados estruturados, compara o resultado com o modelo original e publica o modelo numa API.
 
 **Entrada:** `Meu Gol de placa ABC1D23 precisa de atenção: quero ver o freio. é urgente`
 
@@ -20,7 +22,7 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 pip install -r requirements-gpu.txt       # só para QLoRA
 
-python -m ajuste.dados                    # gera dados/ (1200 treino, 120 validação, 150 teste)
+python -m ajuste.dados                    # gera dados/ (2400 treino, 240 validação, 150 teste por idioma)
 python -m ajuste.treinar --qlora          # sem GPU, tire --qlora (bem mais lento)
 python -m ajuste.avaliar                  # compara base e ajustado
 uvicorn ajuste.servidor:app               # API em http://localhost:8000/docs
@@ -37,6 +39,8 @@ O treino completo ainda não foi executado. Rode `python -m ajuste.avaliar` e co
 | `json_valido` | Saídas com todos os campos e valores permitidos |
 | `tudo_certo` | Saídas com os quatro campos corretos |
 | `servico`, `veiculo`, `placa`, `urgencia` | Acerto por campo |
+
+A avaliação separa português e inglês. Os campos e valores do JSON são os mesmos nos dois idiomas, para o sistema que recebe os dados não depender da língua do cliente. As mensagens de erro da API seguem o cabeçalho `Accept-Language`.
 
 ## LoRA e QLoRA
 
