@@ -13,9 +13,13 @@ flowchart LR
     G[Gerar dados] --> T[Treinar LoRA ou QLoRA] --> A[Avaliar base x ajustado] --> S[API FastAPI]
 ```
 
-## Como rodar
+## Treinar no Google Colab
 
-Requer Python 3.11 ou mais novo. Para o treino completo, use uma GPU NVIDIA. O Google Colab com GPU serve.
+[Abra o notebook no Colab](https://colab.research.google.com/github/diegovitor90/llm-fine-tuning-lora/blob/main/treino_colab.ipynb), escolha a GPU T4 e clique em **Executar tudo**. Ele instala tudo, treina, compara os modelos e mostra a tabela de resultados. Enquanto o repositório for privado, o Colab pede acesso ao seu GitHub.
+
+## Como rodar no seu computador
+
+Requer Python 3.11 ou mais novo. Para o treino completo, use uma GPU NVIDIA.
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
@@ -32,7 +36,7 @@ Para um teste rápido do fluxo, use `python -m ajuste.treinar --passos 5`.
 
 ## Resultados
 
-O treino completo ainda não foi executado. Rode `python -m ajuste.avaliar` e cole aqui a tabela que ele imprime.
+O treino completo ainda não foi executado. O notebook do Colab imprime a tabela pronta para colar aqui.
 
 | Métrica | Significado |
 | --- | --- |
@@ -61,6 +65,8 @@ pytest
 ```
 
 Os testes treinam um modelo minúsculo na CPU, de ponta a ponta, sem baixar nada. Eles provam que o código funciona, não que o modelo real fica bom.
+
+O notebook é gerado a partir dos arquivos do projeto. Depois de mudar o código, rode `python gerar_notebook.py`.
 
 ## Limitações
 

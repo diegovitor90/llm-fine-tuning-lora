@@ -16,7 +16,9 @@ MODELO_PADRAO = "Qwen/Qwen2.5-0.5B-Instruct"
 
 def tipo_numerico() -> torch.dtype:
     if torch.cuda.is_available():
-        return torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+        # Placas como a T4 só emulam bfloat16, então usam float16.
+        nativo = torch.cuda.is_bf16_supported(including_emulation=False)
+        return torch.bfloat16 if nativo else torch.float16
     return torch.float32
 
 

@@ -15,9 +15,13 @@ flowchart LR
     G[Generate data] --> T[Train LoRA or QLoRA] --> A[Evaluate base vs tuned] --> S[FastAPI service]
 ```
 
-## Getting started
+## Train on Google Colab
 
-Requires Python 3.11 or later. Use an NVIDIA GPU for the full training run. Google Colab with a GPU works.
+[Open the notebook in Colab](https://colab.research.google.com/github/diegovitor90/llm-fine-tuning-lora/blob/main/treino_colab.ipynb), choose the T4 GPU and click **Run all**. It installs everything, trains, compares the models and shows the results table. While the repository is private, Colab asks for access to your GitHub.
+
+## Running on your computer
+
+Requires Python 3.11 or later. Use an NVIDIA GPU for the full training run.
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
@@ -34,7 +38,7 @@ For a quick check of the whole flow, use `python -m ajuste.treinar --passos 5`.
 
 ## Results
 
-The full training run has not been done yet. Run `python -m ajuste.avaliar` and paste the table it prints here. Portuguese and English are measured separately.
+The full training run has not been done yet. The Colab notebook prints a table ready to paste here. Portuguese and English are measured separately.
 
 | Metric | Meaning |
 | --- | --- |
@@ -61,6 +65,8 @@ pytest
 ```
 
 The tests train a tiny model on the CPU, end to end, without downloading anything. They prove the code works, not that the real model performs well.
+
+The notebook is generated from the project files. After changing the code, run `python gerar_notebook.py`.
 
 ## Limitations
 

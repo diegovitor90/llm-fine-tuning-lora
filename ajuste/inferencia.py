@@ -40,7 +40,11 @@ class Extrator:
         self.tokenizador = AutoTokenizer.from_pretrained(modelo, padding_side="left")
         if self.tokenizador.pad_token is None:
             self.tokenizador.pad_token = self.tokenizador.eos_token
-        tipo = torch.float16 if self.dispositivo == "cuda" else torch.float32
+        # Sem bfloat16 nativo, usa precisão cheia: float16 pode estourar em alguns modelos.
+        nativo = self.dispositivo == "cuda" and torch.cuda.is_bf16_supported(
+            including_emulation=False
+        )
+        tipo = torch.bfloat16 if nativo else torch.float32
         self.modelo = AutoModelForCausalLM.from_pretrained(modelo, dtype=tipo)
         if adaptador:
             from peft import PeftModel

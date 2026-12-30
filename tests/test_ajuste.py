@@ -9,10 +9,12 @@ from tokenizers import Tokenizer, decoders, models, pre_tokenizers, trainers
 from transformers import AutoModelForCausalLM, PreTrainedTokenizerFast, Qwen2Config
 
 from ajuste.avaliar import avaliar, medir
+from ajuste.avaliar import main as comparar
 from ajuste.dados import FRASES_TESTE, FRASES_TREINO, IDIOMAS, SERVICOS, URGENCIAS, gerar
 from ajuste.inferencia import Extrator, interpretar, valido
 from ajuste.servidor import criar_app
 from ajuste.treinar import criar_analisador, treinar
+from gerar_notebook import DESTINO, serializar
 
 CERTO = {"servico": "freios", "veiculo": "Gol", "placa": None, "urgencia": "alta"}
 MODELO_DE_CONVERSA = (
@@ -97,7 +99,7 @@ def test_metricas():
     assert resultado["servico"] == 0.667
 
 
-def test_treino_lora_de_ponta_a_ponta(ambiente):
+def test_treino_lora_de_ponta_a_ponta(ambiente, monkeypatch, capsys):
     raiz, exemplos = ambiente
     args = criar_analisador().parse_args(
         ["--modelo", str(raiz / "base"), "--dados", str(raiz), "--saida", str(raiz / "saida")]
@@ -115,6 +117,18 @@ def test_treino_lora_de_ponta_a_ponta(ambiente):
     mensagem = exemplos[0]["prompt"][-1]["content"]
     assert base.gerar([mensagem]) != ajustado.gerar([mensagem])
     assert set(avaliar(ajustado, exemplos[:4], 2)) >= {"json_valido", "tudo_certo"}
+
+    # O comando completo, como o README ensina.
+    for idioma in IDIOMAS:
+        with open(raiz / f"teste_{idioma}.jsonl", "w", encoding="utf-8") as arquivo:
+            arquivo.writelines(json.dumps(e, ensure_ascii=False) + "\n" for e in exemplos[:2])
+    argumentos = ["--modelo", str(raiz / "base"), "--adaptador", str(adaptador)]
+    argumentos += ["--dados", str(raiz), "--resultado", str(raiz / "avaliacao.json")]
+    monkeypatch.setattr("sys.argv", ["avaliar", *argumentos])
+    comparar()
+    assert "| tudo_certo |" in capsys.readouterr().out
+    resultado = json.loads((raiz / "avaliacao.json").read_text(encoding="utf-8"))
+    assert all({"base", "ajustado"} <= resultado[idioma].keys() for idioma in IDIOMAS)
 
 
 @pytest.mark.parametrize(("saida", "status"), [(json.dumps(CERTO), 200), ("lixo", 502)])
@@ -146,3 +160,8 @@ def test_erro_do_servidor_em_ingles():
             "/extrair", json={"mensagem": "brakes"}, headers={"Accept-Language": "en-US"}
         )
         assert resposta.json()["detail"] == "The model did not return valid JSON."
+
+
+def test_notebook_tem_o_codigo_atual():
+    """Se falhar, rode: python gerar_notebook.py"""
+    assert DESTINO.read_text(encoding="utf-8") == serializar()

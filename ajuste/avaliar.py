@@ -57,8 +57,6 @@ def main() -> None:
     for metrica in resultado["pt"]["base"]:
         valores = [resultado[i][n][metrica] for i in IDIOMAS for n in ("base", "ajustado")]
         print(f"| {metrica} | " + " | ".join(f"{v:.1%}" for v in valores) + " |")
-    for nome, valor in resultado["base"].items():
-        print(f"| {nome} | {valor:.1%} | {resultado['ajustado'][nome]:.1%} |")
 
 
 if __name__ == "__main__":
