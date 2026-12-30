@@ -84,3 +84,7 @@ The notebook is generated from the project files. After changing the code, run `
 - The data is synthetic. Before real use, train and evaluate with real, anonymized messages.
 - The cars and services in the test set also appear in training. Only the sentences are new.
 - The API has no authentication. Put it behind a service that does.
+
+## License
+
+[MIT](LICENSE): you may use, modify and distribute the code as long as you keep the copyright notice.

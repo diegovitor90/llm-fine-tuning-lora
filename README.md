@@ -84,3 +84,7 @@ O notebook é gerado a partir dos arquivos do projeto. Depois de mudar o código
 - Os dados são sintéticos. Antes de uso real, treine e avalie com mensagens verdadeiras e anonimizadas.
 - Os carros e os serviços do teste também aparecem no treino. Só as frases são novas.
 - A API não tem autenticação. Coloque-a atrás de um serviço que tenha.
+
+## Licença
+
+[MIT](LICENSE): você pode usar, modificar e distribuir o código, desde que mantenha o aviso de autoria.
