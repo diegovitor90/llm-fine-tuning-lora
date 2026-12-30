@@ -38,17 +38,28 @@ For a quick check of the whole flow, use `python -m ajuste.treinar --passos 5`.
 
 ## Results
 
-The full training run has not been done yet. The Colab notebook prints a table ready to paste here. Portuguese and English are measured separately.
+The tuned model got all four fields right in 93.3% of the Portuguese messages and 96.7% of the English ones. The original model managed 19.3% and 10.7%.
 
-| Metric | Meaning |
-| --- | --- |
-| `json_valido` | Outputs with every field and only allowed values |
-| `tudo_certo` | Outputs with all four fields correct |
-| `servico`, `veiculo`, `placa`, `urgencia` | Accuracy per field: service, vehicle, plate, urgency |
+| Metric | Original (pt) | Tuned (pt) | Original (en) | Tuned (en) |
+| --- | --- | --- | --- | --- |
+| Valid JSON | 88.7% | 100.0% | 78.7% | 100.0% |
+| **All correct** | 19.3% | 93.3% | 10.7% | 96.7% |
+| Service | 58.0% | 100.0% | 30.0% | 100.0% |
+| Vehicle | 70.0% | 94.0% | 82.7% | 99.3% |
+| Plate | 70.0% | 93.3% | 79.3% | 96.7% |
+| Urgency | 48.0% | 100.0% | 51.3% | 100.0% |
+
+"All correct" counts only messages with all four fields right. "Valid JSON" requires every field and only allowed values.
+
+**How it was measured:** QLoRA for 3 epochs (450 steps) on a Google Colab T4 GPU. The test set has 150 messages per language, with sentences that never appear in training. The figures are in [`resultados/avaliacao.json`](resultados/avaliacao.json).
+
+**What still fails:** the plate. The 10 Portuguese messages and 5 English messages with errors all have the wrong plate, and every vehicle error is among them. Service and urgency had no errors.
+
+**How to read these numbers:** the data is synthetic, so accuracy on real messages is likely to be lower. This was a single training run. The original model got the same instruction but no examples, and could do better with a few in the prompt.
 
 ## LoRA and QLoRA
 
-- **LoRA** freezes the model and trains only small additional matrices. The result is an adapter of a few megabytes.
+- **LoRA** freezes the model and trains only small additional matrices. This project's adapter is 35 MB; the base model is almost 1 GB.
 - **QLoRA** does the same with the base model in 4 bits, which reduces the video memory needed.
 
 ## Design decisions

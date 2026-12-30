@@ -1,0 +1,40 @@
+{
+  "pt": {
+    "exemplos": 150,
+    "base": {
+      "json_valido": 0.887,
+      "tudo_certo": 0.193,
+      "servico": 0.58,
+      "veiculo": 0.7,
+      "placa": 0.7,
+      "urgencia": 0.48
+    },
+    "ajustado": {
+      "json_valido": 1.0,
+      "tudo_certo": 0.933,
+      "servico": 1.0,
+      "veiculo": 0.94,
+      "placa": 0.933,
+      "urgencia": 1.0
+    }
+  },
+  "en": {
+    "exemplos": 150,
+    "base": {
+      "json_valido": 0.787,
+      "tudo_certo": 0.107,
+      "servico": 0.3,
+      "veiculo": 0.827,
+      "placa": 0.793,
+      "urgencia": 0.513
+    },
+    "ajustado": {
+      "json_valido": 1.0,
+      "tudo_certo": 0.967,
+      "servico": 1.0,
+      "veiculo": 0.993,
+      "placa": 0.967,
+      "urgencia": 1.0
+    }
+  }
+}

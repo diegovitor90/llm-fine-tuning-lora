@@ -36,19 +36,30 @@ Para um teste rápido do fluxo, use `python -m ajuste.treinar --passos 5`.
 
 ## Resultados
 
-O treino completo ainda não foi executado. O notebook do Colab imprime a tabela pronta para colar aqui.
+O modelo ajustado acertou os quatro campos em 93,3% das mensagens em português e 96,7% em inglês. O original acertou 19,3% e 10,7%.
 
-| Métrica | Significado |
-| --- | --- |
-| `json_valido` | Saídas com todos os campos e valores permitidos |
-| `tudo_certo` | Saídas com os quatro campos corretos |
-| `servico`, `veiculo`, `placa`, `urgencia` | Acerto por campo |
+| Métrica | Original (pt) | Ajustado (pt) | Original (en) | Ajustado (en) |
+| --- | --- | --- | --- | --- |
+| JSON válido | 88,7% | 100,0% | 78,7% | 100,0% |
+| **Tudo certo** | 19,3% | 93,3% | 10,7% | 96,7% |
+| Serviço | 58,0% | 100,0% | 30,0% | 100,0% |
+| Veículo | 70,0% | 94,0% | 82,7% | 99,3% |
+| Placa | 70,0% | 93,3% | 79,3% | 96,7% |
+| Urgência | 48,0% | 100,0% | 51,3% | 100,0% |
+
+"Tudo certo" conta só as mensagens com os quatro campos corretos. "JSON válido" exige todos os campos e valores permitidos.
+
+**Como foi medido:** QLoRA com 3 épocas (450 passos) numa GPU T4 do Google Colab. O teste tem 150 mensagens por idioma, com frases que não aparecem no treino. Os números estão em [`resultados/avaliacao.json`](resultados/avaliacao.json).
+
+**O que ainda erra:** a placa. As 10 mensagens com erro em português e as 5 em inglês têm a placa errada, e todos os erros de veículo estão entre elas. Serviço e urgência não tiveram erros.
+
+**Como ler estes números:** os dados são sintéticos, então o acerto com mensagens reais deve ser menor. Foi um único treino. O modelo original recebeu a mesma instrução, mas nenhum exemplo, e poderia ir melhor com alguns no prompt.
 
 A avaliação separa português e inglês. Os campos e valores do JSON são os mesmos nos dois idiomas, para o sistema que recebe os dados não depender da língua do cliente. As mensagens de erro da API seguem o cabeçalho `Accept-Language`.
 
 ## LoRA e QLoRA
 
-- **LoRA** congela o modelo e treina só pequenas matrizes adicionais. O resultado é um adaptador de poucos megabytes.
+- **LoRA** congela o modelo e treina só pequenas matrizes adicionais. O adaptador deste projeto tem 35 MB; o modelo base tem quase 1 GB.
 - **QLoRA** faz o mesmo com o modelo base em 4 bits, o que reduz a memória de vídeo necessária.
 
 ## Decisões de projeto
