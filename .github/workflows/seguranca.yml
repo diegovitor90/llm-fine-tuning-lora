@@ -1,0 +1,45 @@
+name: Segurança
+
+# Só avisa, por meio de uma issue. Não reprova os testes do projeto.
+on:
+  schedule:
+    - cron: "17 11 * * 1" # segundas, 8h17 em Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  auditoria:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install "pip-audit~=2.9"
+      - name: Procurar falhas conhecidas
+        run: |
+          # O pip-audit também sai com erro quando encontra falhas, por isso o "|| true".
+          # Se ele não gerar o relatório, o próximo comando falha.
+          pip-audit -r requirements.txt --progress-spinner off -f json -o auditoria.json || true
+          python .github/auditar.py auditoria.json > corpo.md
+      - name: Criar, atualizar ou fechar a issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITULO: Bibliotecas com alerta de segurança
+        run: |
+          numero=$(gh issue list --state open --author "app/github-actions" --json number,title \
+            --jq "map(select(.title == env.TITULO)) | .[0].number // empty")
+          if [ ! -s corpo.md ]; then
+            if [ -n "$numero" ]; then
+              gh issue close "$numero" --comment "Nenhum alerta na última verificação."
+            fi
+          elif [ -z "$numero" ]; then
+            gh issue create --title "$TITULO" --body-file corpo.md
+          elif [ "$(gh issue view "$numero" --json body --jq .body)" != "$(cat corpo.md)" ]; then
+            gh issue edit "$numero" --body-file corpo.md
+            gh issue comment "$numero" --body "A lista de alertas mudou."
+          fi

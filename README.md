@@ -79,6 +79,20 @@ Os testes treinam um modelo minúsculo na CPU, de ponta a ponta, sem baixar nada
 
 O notebook é gerado a partir dos arquivos do projeto. Depois de mudar o código, rode `python gerar_notebook.py`.
 
+## Segurança
+
+**Protegido**
+
+- **Dados de treino:** são gerados pelo próprio projeto, sem mensagens de pessoas reais e sem fontes externas.
+- **Saída conferida:** a API só aceita respostas com os quatro campos e valores previstos.
+- **Bibliotecas:** toda semana o GitHub procura falhas conhecidas e abre uma issue se achar alguma.
+
+**Risco que continua**
+
+- **Sem login na API:** coloque-a atrás de um serviço com autenticação e limite de uso.
+- **Campos livres:** veículo e placa são texto copiado da mensagem. Trate-os como dados não confiáveis ao gravar num banco ou mostrar numa página.
+- **Dados reais:** o modelo pode memorizar o que vê no treino. Remova nomes, telefones e placas verdadeiras antes de treinar.
+
 ## Limitações
 
 - Os dados são sintéticos. Antes de uso real, treine e avalie com mensagens verdadeiras e anonimizadas.
