@@ -57,6 +57,14 @@ The tuned model got all four fields right in 93.3% of the Portuguese messages an
 
 **How to read these numbers:** the data is synthetic, so accuracy on real messages is likely to be lower. This was a single training run. The original model got the same instruction but no examples, and could do better with a few in the prompt.
 
+## Demo on your phone
+
+[Open the demo notebook](https://colab.research.google.com/github/diegovitor90/llm-fine-tuning-lora/blob/main/demo_colab.ipynb), click **Run all** and upload the `resultado-fine-tuning.zip` produced by training. It creates a temporary link to a page, in Portuguese, where you paste a message and see the request organized.
+
+On a computer: `pip install -r requirements-demo.txt` and `python -m ajuste.tela`.
+
+On the page, the code checks the plate against the original message, because it is the field the model gets wrong most often. The results above measure the model alone, without this check.
+
 ## LoRA and QLoRA
 
 - **LoRA** freezes the model and trains only small additional matrices. This project's adapter is 35 MB; the base model is almost 1 GB.
@@ -90,6 +98,7 @@ The notebook is generated from the project files. After changing the code, run `
 **Remaining risk**
 
 - **No login on the API:** put it behind a service with authentication and a usage limit.
+- **Demo page:** the link is public and goes through Gradio's servers. Use only made-up messages.
 - **Free-text fields:** vehicle and plate are text copied from the message. Treat them as untrusted data when saving to a database or showing on a page.
 - **Real data:** the model can memorize what it sees in training. Remove names, phone numbers and real plates before training.
 

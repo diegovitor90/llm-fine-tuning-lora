@@ -57,6 +57,14 @@ O modelo ajustado acertou os quatro campos em 93,3% das mensagens em português 
 
 A avaliação separa português e inglês. Os campos e valores do JSON são os mesmos nos dois idiomas, para o sistema que recebe os dados não depender da língua do cliente. As mensagens de erro da API seguem o cabeçalho `Accept-Language`.
 
+## Demonstração no celular
+
+[Abra o notebook da demonstração](https://colab.research.google.com/github/diegovitor90/llm-fine-tuning-lora/blob/main/demo_colab.ipynb), clique em **Executar tudo** e envie o `resultado-fine-tuning.zip` gerado no treino. Ele cria um link temporário com uma página em que você cola a mensagem e vê o pedido organizado.
+
+No computador: `pip install -r requirements-demo.txt` e `python -m ajuste.tela`.
+
+Na página, o código confere a placa com a mensagem original, porque é o campo em que o modelo mais erra. Os resultados acima medem só o modelo, sem essa conferência.
+
 ## LoRA e QLoRA
 
 - **LoRA** congela o modelo e treina só pequenas matrizes adicionais. O adaptador deste projeto tem 35 MB; o modelo base tem quase 1 GB.
@@ -90,6 +98,7 @@ O notebook é gerado a partir dos arquivos do projeto. Depois de mudar o código
 **Risco que continua**
 
 - **Sem login na API:** coloque-a atrás de um serviço com autenticação e limite de uso.
+- **Página de demonstração:** o link é público e passa pelos servidores do Gradio. Use só mensagens inventadas.
 - **Campos livres:** veículo e placa são texto copiado da mensagem. Trate-os como dados não confiáveis ao gravar num banco ou mostrar numa página.
 - **Dados reais:** o modelo pode memorizar o que vê no treino. Remova nomes, telefones e placas verdadeiras antes de treinar.
 
